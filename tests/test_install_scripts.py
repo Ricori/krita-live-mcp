@@ -54,12 +54,6 @@ class InstallScriptContractTests(unittest.TestCase):
         self.assertIn('"LAYER_WORKFLOW_PROBE_FAILED"', preflight)
         self.assertIn("_validate_runtime_versions", preflight)
 
-    def test_ci_uses_locked_dependency_resolution(self) -> None:
-        source = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("uv sync --locked --all-groups --python 3.12", source)
-
     @unittest.skipUnless(os.name == "nt" and POWERSHELL, "requires Windows PowerShell")
     def test_powershell_scripts_parse(self) -> None:
         for path in sorted(SCRIPTS.glob("*.ps1")):

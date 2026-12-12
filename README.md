@@ -20,7 +20,7 @@ Draw directly in a visible Krita window from an MCP client. Watch the strokes ap
 
 **Windows:** Extract the entire repository, close Krita and double-click **Install.cmd**. Requires desktop Krita, Python 3.11+ and the Codex CLI on PATH. Reopen Krita and restart Codex. No separate plugin download, pip or uv is needed.
 
-[安装脚本](install.py) 直接调用随附的上游 0.2.2 安装器。它把插件装入当前用户的 `%APPDATA%\krita\pykrita`，在 `%LOCALAPPDATA%\kritarc` 中启用插件，修改已有设置前会生成带时间戳的备份。随后脚本执行离线检查，验证 6 个工具，并在当前用户的 Codex 中新增或更新同名服务 `krita_live`。其他 MCP 服务保留。
+[安装脚本](install.py) 直接调用仓库内置的桥接安装器。它把插件装入当前用户的 `%APPDATA%\krita\pykrita`，在 `%LOCALAPPDATA%\kritarc` 中启用插件，修改已有设置前会生成带时间戳的备份。随后脚本执行离线检查，验证 6 个工具，并在当前用户的 Codex 中新增或更新同名服务 `krita_live`。其他 MCP 服务保留。
 
 首次安装将作品目录设为 `%USERPROFILE%\Krita Work`。重装保留新版配置中的令牌和允许目录。如果只有旧版 `.krita-codex-mcp/config.json`，脚本会沿用允许目录并为新版生成独立令牌，旧文件保持不变。Codex 配置只记录配置文件路径，不写入令牌。
 
@@ -29,61 +29,46 @@ Draw directly in a visible Krita window from an MCP client. Watch the strokes ap
 ~~~powershell
 # 查看注册信息
 codex mcp get krita_live
-# 打开 Krita 后验证实时连接。上游会使用临时文档测试绘画和导出。
+# 打开 Krita 后验证实时连接。会使用临时文档测试绘画和导出。
 python -B install.py --check
 ~~~
 
-移动仓库后请退出 Krita 并重新运行安装脚本。若需移除 Codex 注册，运行 `codex mcp remove krita_live`。桥接插件可能由其他客户端共用，卸载方法见[上游维护说明](docs/upstream/windows-installation.md#update-migration-and-uninstall)。
+移动仓库后请退出 Krita 并重新运行安装脚本。若需移除 Codex 注册，运行 `codex mcp remove krita_live`。桥接插件可能由其他客户端共用，卸载方法见[维护说明](docs/windows-installation.md#update-migration-and-uninstall)。
 
 下文提供手动安装和示例用法。已完成一键安装的用户可以跳到[重画示例](#replay)。
 
-Tested on Windows with Krita 5.3.3, Python 3.12 and the [krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp) bridge plugin 0.2.0. This repository includes the [complete upstream 0.2.2 source](upstream/krita-codex-mcp/). Install and enable the bridge in Krita before running the examples. The Live scripts use only the Python standard library.
+Tested on Windows with Krita 5.3.3 and Python 3.12. This repository integrates and self-maintains the Krita desktop bridge plugin, shared protocol, installer, and MCP server (originally forked from [cyyprezz/krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp) under the [MIT License](LICENSE)). Install and enable the bridge in Krita before running the examples. The Live scripts use only the Python standard library.
 
-### 上游桥接插件 · Upstream bridge
+### 仓库结构 · Repository layout
 
-普通克隆或下载 ZIP 即包含 [上游完整源码](upstream/krita-codex-mcp/)，无需初始化子模块。快照固定于 [cyyprezz/krita-codex-mcp 的提交 f2ca27a](https://github.com/cyyprezz/krita-codex-mcp/tree/f2ca27a6872bdc7fe2267c485d5fa62fbb68c2a7)，不会自动跟随上游更新。上游代码及文档版权归 Nicklas Desens 所有，遵循其 [MIT 许可](upstream/krita-codex-mcp/LICENSE)。
+本仓库直接包含完整的 Krita 桌面桥接插件、共享协议、MCP 服务、安装器与测试，独立维护，无需初始化子模块或额外下载外部插件源码。桥接基础代码源自 [cyyprezz/krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp)，遵循 [MIT 许可](LICENSE)。
 
 | 组件 | 仓库内入口 |
 | --- | --- |
-| 桌面 Krita 插件 | [krita-plugin](upstream/krita-codex-mcp/krita-plugin/) |
-| 上游 MCP 服务与安装工具 | [服务源码](upstream/krita-codex-mcp/src/krita_codex_mcp/) · [安装器](upstream/krita-codex-mcp/src/krita_codex_mcp/installer/) |
-| 共享协议和测试 | [协议](upstream/krita-codex-mcp/src/krita_codex_protocol/) · [测试](upstream/krita-codex-mcp/tests/) |
-| 上游文档 | [README](upstream/krita-codex-mcp/README.md) · [Windows 安装指南](upstream/krita-codex-mcp/docs/windows-installation.md) |
-
-Krita Live 使用上游的 **Krita Codex Bridge** 插件。上游指南第 1 至 3 步负责安装、启用和验证插件。第 4 步用于接入上游自己的 MCP 服务，运行本项目时可以跳过。已有可用插件的用户可直接检查配置路径。
+| 桌面 Krita 插件 | [krita-plugin](krita-plugin/) |
+| 轻量实时 MCP 服务 | [server.py](server.py) · [bridge.py](bridge.py) · [install.py](install.py) |
+| 完整 MCP 服务与安装工具 | [src/krita_codex_mcp](src/krita_codex_mcp/) · [installer](src/krita_codex_mcp/installer/) |
+| 共享协议和测试 | [src/krita_codex_protocol](src/krita_codex_protocol/) · [tests](tests/) |
+| 文档 | [Windows 安装指南](docs/windows-installation.md) · [Linux 安装指南](docs/linux-installation.md) · [工具参考](docs/tool-reference.md) |
 
 ### Windows 手动安装（可选）
 
-以下 PowerShell 命令沿用上游文档的 **0.2.2** 版本。本项目示例实测使用 **0.2.0**，尚未在 0.2.2 上完整重画。已有安装请使用与插件匹配的版本运行检查。
+如果希望直接使用内置安装器命令行（例如自定义多个允许目录或独立调试），可以在仓库根目录执行以下命令：
 
-1. 安装 Python 3.12。若没有 `uvx`，运行 `winget install --id=astral-sh.uv -e` 并重新打开终端。
+1. 安装 Python 3.12。若没有 `uv`，运行 `winget install --id=astral-sh.uv -e` 并重新打开终端。
 2. 保存作品并退出 Krita，创建专用输出目录，安装插件。
 
-以下两种安装方式任选一种。从仓库根目录使用随附源码时，首次运行 uv 可能需要联网下载依赖。
-
 ~~~powershell
 $work = Join-Path $HOME 'Krita Work'
 New-Item -ItemType Directory -Path $work -Force | Out-Null
-uv run --project .\upstream\krita-codex-mcp --locked --no-dev krita-codex-install install --allowed-root "$work"
-~~~
-
-也可以从 PyPI 安装同一版本。
-
-~~~powershell
-$work = Join-Path $HOME 'Krita Work'
-New-Item -ItemType Directory -Path $work -Force | Out-Null
-uvx --from "krita-codex-mcp==0.2.2" krita-codex-install install --allowed-root "$work"
+uv run --project . --locked --no-dev krita-codex-install install --allowed-root "$work"
 ~~~
 
 3. 在 Krita 的 **设置 → 配置 Krita → Python 插件管理器** 中勾选 **Krita Codex Bridge**，完全退出并重新打开 Krita。
-4. 保持 Krita 运行，执行与安装方式对应的连接检查。检查会创建临时文档并验证绘画和导出能力。
+4. 保持 Krita 运行，执行连接检查。检查会创建临时文档并验证绘画和导出能力。
 
 ~~~powershell
-# 使用随附源码安装时
-uv run --project .\upstream\krita-codex-mcp --locked --no-dev krita-codex-install check
-
-# 使用 PyPI 安装时
-uvx --from "krita-codex-mcp==0.2.2" krita-codex-install check
+uv run --project . --locked --no-dev krita-codex-install check
 ~~~
 
 ### 配置路径与重画
@@ -144,15 +129,15 @@ Use the IDs returned by live_new and live_layer for subsequent strokes. The port
 
 Krita 先将原件写入桥接配置的第一个允许目录，服务再将 KRA 和 PNG 复制到仓库下的 artwork 目录。继续在 Krita 中编辑只更新原件。示例预览随仓库提供，重画生成的文件默认由 Git 忽略。
 
-本项目的 [MCP 服务](server.py) 通过本机 HTTP 接口调用独立安装的 [cyyprezz/krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp) 插件。遇到连接问题时，先检查 Krita、插件版本、配置路径和允许保存的目录。
+本项目的 [MCP 服务](server.py) 通过本机 HTTP 接口调用仓库内置的 Krita 桥接插件（[krita-plugin](krita-plugin/)）。遇到连接问题时，先检查 Krita、插件版本、配置路径和允许保存的目录。
 
 ## Troubleshooting · 排错
 
 | 现象 | 检查方法 |
 | --- | --- |
-| 找不到 config.json | 确认已安装上游桥接插件，检查启动脚本的终端或 Codex 服务是否使用正确的配置路径。 |
-| 连接被拒绝或返回 401 | 重启 Krita，检查插件是否启用、客户端和插件是否使用同一份配置，再运行对应版本的 check。 |
+| 找不到 config.json | 确认已安装桥接插件，检查启动脚本的终端或 Codex 服务是否使用正确的配置路径。 |
+| 连接被拒绝或返回 401 | 重启 Krita，检查插件是否启用、客户端和插件是否使用同一份配置，再运行 `python -B install.py --check`。 |
 | 检查返回 limited | 查看报告中受影响的工具，尤其是原生绘画、图层、预览与保存。 |
 | 保存失败 | 检查第一个允许目录是否存在且可写，文件名是否重复。 |
 
-升级、迁移配置或卸载插件前，请阅读[上游维护说明](docs/upstream/windows-installation.md#update-migration-and-uninstall)。
+升级、迁移配置或卸载插件前，请阅读[维护说明](docs/windows-installation.md#update-migration-and-uninstall)。

@@ -1,4 +1,4 @@
-"""Install the vendored bridge and register only Krita Live in Codex."""
+"""Install the bundled Krita bridge and register Krita Live in Codex."""
 
 import argparse
 import json
@@ -12,9 +12,9 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent
-SRC = ROOT / "upstream" / "krita-codex-mcp" / "src"
+SRC = ROOT / "src"
 if not (SRC / "krita_codex_mcp/installer/cli.py").is_file():
-    sys.exit("缺少上游源码，请下载并解压完整仓库。")
+    sys.exit("缺少桥接源码，请下载并解压完整仓库。")
 sys.path.insert(0, str(SRC))
 from krita_codex_mcp.installer.cli import run  # noqa: E402
 from krita_codex_mcp.installer.paths import InstallPaths  # noqa: E402
@@ -146,7 +146,7 @@ def install():
             args.extend(["--allowed-root", str(work)])
     print("正在从仓库安装 Krita Codex Bridge...")
     if run(args) or run(["check", "--offline"]):
-        raise RuntimeError("上游安装或离线检查失败，尚未注册 MCP。")
+        raise RuntimeError("桥接插件安装或离线检查失败，尚未注册 MCP。")
     enable_plugin(Path(os.environ["LOCALAPPDATA"]) / "kritarc")
     verify_server(config)
     subprocess.run(
@@ -191,7 +191,7 @@ def main():
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Run upstream live checks in an open Krita.",
+        help="Run live bridge checks in an open Krita.",
     )
     args = parser.parse_args()
     if sys.platform != "win32":
