@@ -1,0 +1,15 @@
+/KritaMCP-v0.6.0/
+/LOCAL.md
+*.kra
+*.kra~
+*.log
+.env*
+config.json
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+/artwork/*
+!/artwork/Amber-20261212-204631.png
+!/artwork/Hoshi-First-Light.png
+!/artwork/Summer-Signal.png
