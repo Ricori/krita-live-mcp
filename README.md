@@ -11,11 +11,18 @@ Draw directly in a visible Krita window from an MCP client. Watch the strokes ap
 
 ## Quick start · 快速开始
 
-Tested on Windows with Krita 5.3.3, Python 3.12 and the [krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp) bridge plugin 0.2.0. The plugin is a separate dependency. The Python scripts use only the standard library.
+Tested on Windows with Krita 5.3.3, Python 3.12 and the [krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp) bridge plugin 0.2.0. This repository includes the [complete upstream 0.2.2 source](upstream/krita-codex-mcp/). Install and enable the bridge in Krita before running the examples. The Live scripts use only the Python standard library.
 
 ### 上游桥接插件 · Upstream bridge
 
-本仓库收录了 [上游 README](docs/upstream/README.md)、[Windows 安装指南](docs/upstream/windows-installation.md) 和 [MIT 许可](docs/upstream/LICENSE)。原文来自 [cyyprezz/krita-codex-mcp 的固定提交 f2ca27a](https://github.com/cyyprezz/krita-codex-mcp/tree/f2ca27a6872bdc7fe2267c485d5fa62fbb68c2a7)，版权归 Nicklas Desens 所有。许可文件适用于该目录中的上游材料。
+普通克隆或下载 ZIP 即包含 [上游完整源码](upstream/krita-codex-mcp/)，无需初始化子模块。快照固定于 [cyyprezz/krita-codex-mcp 的提交 f2ca27a](https://github.com/cyyprezz/krita-codex-mcp/tree/f2ca27a6872bdc7fe2267c485d5fa62fbb68c2a7)，不会自动跟随上游更新。上游代码及文档版权归 Nicklas Desens 所有，遵循其 [MIT 许可](upstream/krita-codex-mcp/LICENSE)。
+
+| 组件 | 仓库内入口 |
+| --- | --- |
+| 桌面 Krita 插件 | [krita-plugin](upstream/krita-codex-mcp/krita-plugin/) |
+| 上游 MCP 服务与安装工具 | [服务源码](upstream/krita-codex-mcp/src/krita_codex_mcp/) · [安装器](upstream/krita-codex-mcp/src/krita_codex_mcp/installer/) |
+| 共享协议和测试 | [协议](upstream/krita-codex-mcp/src/krita_codex_protocol/) · [测试](upstream/krita-codex-mcp/tests/) |
+| 上游文档 | [README](upstream/krita-codex-mcp/README.md) · [Windows 安装指南](upstream/krita-codex-mcp/docs/windows-installation.md) |
 
 Krita Live 使用上游的 **Krita Codex Bridge** 插件。上游指南第 1 至 3 步负责安装、启用和验证插件。第 4 步用于接入上游自己的 MCP 服务，运行本项目时可以跳过。已有可用插件的用户可直接检查配置路径。
 
@@ -26,6 +33,16 @@ Krita Live 使用上游的 **Krita Codex Bridge** 插件。上游指南第 1 至
 1. 安装 Python 3.12。若没有 `uvx`，运行 `winget install --id=astral-sh.uv -e` 并重新打开终端。
 2. 保存作品并退出 Krita，创建专用输出目录，安装插件。
 
+以下两种安装方式任选一种。从仓库根目录使用随附源码时，首次运行 uv 可能需要联网下载依赖。
+
+~~~powershell
+$work = Join-Path $HOME 'Krita Work'
+New-Item -ItemType Directory -Path $work -Force | Out-Null
+uv run --project .\upstream\krita-codex-mcp --locked --no-dev krita-codex-install install --allowed-root "$work"
+~~~
+
+也可以从 PyPI 安装同一版本。
+
 ~~~powershell
 $work = Join-Path $HOME 'Krita Work'
 New-Item -ItemType Directory -Path $work -Force | Out-Null
@@ -33,9 +50,13 @@ uvx --from "krita-codex-mcp==0.2.2" krita-codex-install install --allowed-root "
 ~~~
 
 3. 在 Krita 的 **设置 → 配置 Krita → Python 插件管理器** 中勾选 **Krita Codex Bridge**，完全退出并重新打开 Krita。
-4. 保持 Krita 运行，执行连接检查。检查会创建临时文档并验证绘画和导出能力。
+4. 保持 Krita 运行，执行与安装方式对应的连接检查。检查会创建临时文档并验证绘画和导出能力。
 
 ~~~powershell
+# 使用随附源码安装时
+uv run --project .\upstream\krita-codex-mcp --locked --no-dev krita-codex-install check
+
+# 使用 PyPI 安装时
 uvx --from "krita-codex-mcp==0.2.2" krita-codex-install check
 ~~~
 
