@@ -2,11 +2,10 @@
 
 Draw directly in a visible Krita window from an MCP client. Watch the strokes appear, inspect the layers, then keep editing the KRA file by hand.
 
-用 MCP 在桌面版 Krita 中逐笔绘画。自带三个可重画示例，从眼睛练习、红稿勾线到分层上色。每个示例都会新建文档，运行时无需图像生成服务。
+用 MCP 在桌面版 Krita 中逐笔绘画。自带四个可重画示例，从眼睛练习、红稿勾线到分层上色。每个示例都会新建文档，运行时无需图像生成服务。
 
 <p align="center">
-  <img src="artwork/Hoshi-First-Light.png" width="44%" alt="Hoshi — ink portrait">
-  <img src="artwork/Summer-Signal.png" width="44%" alt="Summer Signal — color portrait">
+  <img src="artwork/Blue-Star.png" width="48%" alt="Blue Star — color portrait">
 </p>
 
 ## Quick start · 快速开始
@@ -106,11 +105,12 @@ if (Test-Path -LiteralPath $cfg) { $env:KRITA_LIVE_CONFIG = $cfg }
 
 | Artwork | Windows | Python |
 | --- | --- | --- |
-| [Amber · 琥珀色眼睛](artwork/Amber-20261212-204631.png) | [Replay.cmd](Replay.cmd) | python -B eye.py |
+| Amber · 琥珀色眼睛 | [Replay.cmd](Replay.cmd) | python -B eye.py |
 | Hoshi · 星形发卡少女 | [ReplayPortrait.cmd](ReplayPortrait.cmd) | python -B portrait.py |
 | Summer Signal · 夏日星讯 | [ReplaySummer.cmd](ReplaySummer.cmd) | python -B summer.py |
+| Blue Star · 蓝星 | — | python -B blue_star.py |
 
-Run one demo at a time. Keep its canvas active while it paints. The scripts create new documents and save timestamped KRA and PNG files. The previews above show two different drawings.
+Run one demo at a time. Keep its canvas active while it paints. The scripts create new documents and save timestamped KRA and PNG files. The preview above is drawn with `blue_star.py`.
 
 绘制期间请保持新画布处于活动状态。按 Ctrl+C 可中断，未完成的作品请手动另存。眼睛示例支持用 **python -B eye.py --delay 1.5** 放慢节奏。彩色头像完成后，隐藏 03 至 17 层，保留 00 纸张并显示 01 红稿或 02 铅笔稿，可以查看起稿过程。
 
