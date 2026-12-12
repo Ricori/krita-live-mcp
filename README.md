@@ -1,8 +1,10 @@
 # Krita Live MCP
 
-Draw directly in a visible Krita window from an MCP client. Watch the strokes appear, inspect the layers, then keep editing the KRA file by hand.
+<p align="center">
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-用 MCP 在桌面版 Krita 中逐笔绘画。自带四个可重画示例，从眼睛练习、红稿勾线到分层上色。每个示例都会新建文档，运行时无需图像生成服务。
+Draw directly in a visible desktop Krita window from an MCP client. Watch strokes appear live on the canvas, inspect every layer in Krita, and keep editing the resulting `.kra` file by hand. Ships with four replayable examples—from an eye study to red-sketch linework and layered coloring—with no image-generation API required.
 
 <p align="center">
   <a href="artwork/Blue-Star-demo.mp4">
@@ -11,58 +13,57 @@ Draw directly in a visible Krita window from an MCP client. Watch the strokes ap
   <img src="artwork/Blue-Star.png" width="33%" alt="Blue Star — painted by GPT-6.3">
 </p>
 <p align="center">
-  <sub><strong>Blue Star · 蓝星</strong> — Painted live in Krita by <strong>GPT-6.3</strong> via Krita Live MCP（由 <strong>GPT-6.3</strong> 实时分层绘制） · <a href="artwork/Blue-Star-demo.mp4">观看高清原视频 (MP4)</a></sub>
+  <sub><strong>Blue Star</strong> — Painted live in Krita by <strong>GPT-6.3</strong> via Krita Live MCP · <a href="artwork/Blue-Star-demo.mp4">Watch full HD video (MP4)</a></sub>
 </p>
 
-## Quick start · 快速开始
+## Quick Start
 
-### Windows 一键安装
+### One-Click Windows Installation
 
-**[下载完整 ZIP](https://github.com/Ricori/krita-live-mcp/archive/refs/heads/main.zip)**，解压到打算长期使用的目录。请保留整个目录，Codex 会通过绝对路径调用这里的服务。
+**[Download the repository ZIP](https://github.com/Ricori/krita-live-mcp/archive/refs/heads/main.zip)** and extract it to a permanent folder. Keep the entire directory intact, as Codex invokes the MCP server using its absolute path.
 
-1. 确认已安装桌面版 Krita、Python 3.11+ 和 Codex CLI。终端应能运行 `python --version` 和 `codex --version`。
-2. 保存作品，退出所有 Krita 实例，双击根目录的 **[Install.cmd](Install.cmd)**。也可在该目录执行 `python -B install.py`。
-3. 提示安装成功后，打开 Krita 并重启 Codex。可以直接双击 [ReplaySummer.cmd](ReplaySummer.cmd) 重画彩色头像，或在 Codex 中输入「用 krita_live 新建画布，分层画一只动漫眼睛」。
+1. Make sure desktop **Krita**, **Python 3.11+**, and the **Codex CLI** are installed and available on `PATH` (`python --version` and `codex --version` should work).
+2. Save your work, close all running Krita instances, and double-click **[Install.cmd](Install.cmd)** in the repository root (or run `python -B install.py`). No separate plugin download, `pip`, or `uv` is required.
+3. Once installation completes, reopen Krita and restart Codex. You can immediately double-click [ReplaySummer.cmd](ReplaySummer.cmd) to watch a portrait painted live, or ask Codex: *"Use `krita_live` to create a new canvas and paint an anime eye in layers."*
 
-**Windows:** Extract the entire repository, close Krita and double-click **Install.cmd**. Requires desktop Krita, Python 3.11+ and the Codex CLI on PATH. Reopen Krita and restart Codex. No separate plugin download, pip or uv is needed.
+[install.py](install.py) invokes the bundled bridge installer directly. It installs the plugin into `%APPDATA%\krita\pykrita`, enables it in `%LOCALAPPDATA%\kritarc` (creating a timestamped backup before modifying existing settings), runs an offline verification check, validates the 6 MCP tools, and registers or updates the `krita_live` server in Codex while keeping all other MCP servers untouched.
 
-[安装脚本](install.py) 直接调用仓库内置的桥接安装器。它把插件装入当前用户的 `%APPDATA%\krita\pykrita`，在 `%LOCALAPPDATA%\kritarc` 中启用插件，修改已有设置前会生成带时间戳的备份。随后脚本执行离线检查，验证 6 个工具，并在当前用户的 Codex 中新增或更新同名服务 `krita_live`。其他 MCP 服务保留。
+On a first-time install, the workspace output directory defaults to `%USERPROFILE%\Krita Work`. Reinstalling preserves the existing token and allowed directories. If only a legacy `~/.krita-codex-mcp/config.json` exists, the installer reuses its allowed directories and generates a new token in the current config without modifying the legacy file. The Codex configuration stores only the config file path, never the bearer token.
 
-首次安装将作品目录设为 `%USERPROFILE%\Krita Work`。重装保留新版配置中的令牌和允许目录。如果只有旧版 `.krita-codex-mcp/config.json`，脚本会沿用允许目录并为新版生成独立令牌，旧文件保持不变。Codex 配置只记录配置文件路径，不写入令牌。
-
-**验证与维护**。在仓库目录中按需执行以下命令。
+**Verification & Maintenance** — run from the repository root:
 
 ~~~powershell
-# 查看注册信息
+# Inspect Codex MCP registration
 codex mcp get krita_live
-# 打开 Krita 后验证实时连接。会使用临时文档测试绘画和导出。
+
+# Verify the live Krita connection (uses a temporary document to test drawing & export)
 python -B install.py --check
 ~~~
 
-移动仓库后请退出 Krita 并重新运行安装脚本。若需移除 Codex 注册，运行 `codex mcp remove krita_live`。桥接插件可能由其他客户端共用，卸载方法见[维护说明](docs/windows-installation.md#update-migration-and-uninstall)。
+If you move the repository, close Krita and re-run the installer. To remove the Codex registration, run `codex mcp remove krita_live`. Because the bridge plugin may be shared with other clients, see the [maintenance guide](docs/windows-installation.md#update-migration-and-uninstall) for uninstall steps.
 
-下文提供手动安装和示例用法。已完成一键安装的用户可以跳到[重画示例](#replay)。
+Already finished one-click setup? Jump straight to [Replayable Examples](#replay).
 
-Tested on Windows with Krita 5.3.3 and Python 3.12. This repository integrates and self-maintains the Krita desktop bridge plugin, shared protocol, installer, and MCP server (originally forked from [cyyprezz/krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp) under the [MIT License](LICENSE)). Install and enable the bridge in Krita before running the examples. The Live scripts use only the Python standard library.
+Tested on Windows with Krita 5.3.3 and Python 3.12. The live replay scripts use only the Python standard library.
 
-### 仓库结构 · Repository layout
+### Repository Layout
 
-本仓库直接包含完整的 Krita 桌面桥接插件、共享协议、MCP 服务、安装器与测试，独立维护，无需初始化子模块或额外下载外部插件源码。桥接基础代码源自 [cyyprezz/krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp)，遵循 [MIT 许可](LICENSE)。
+This repository bundles and self-maintains the Krita desktop bridge plugin, shared protocol, installer, MCP server, and test suite in one place—no submodules or external plugin downloads needed. The bridge foundation is derived from [cyyprezz/krita-codex-mcp](https://github.com/cyyprezz/krita-codex-mcp) under the [MIT License](LICENSE).
 
-| 组件 | 仓库内入口 |
+| Component | Location |
 | --- | --- |
-| 桌面 Krita 插件 | [krita-plugin](krita-plugin/) |
-| 轻量实时 MCP 服务 | [server.py](server.py) · [bridge.py](bridge.py) · [install.py](install.py) |
-| 完整 MCP 服务与安装工具 | [src/krita_codex_mcp](src/krita_codex_mcp/) · [installer](src/krita_codex_mcp/installer/) |
-| 共享协议和测试 | [src/krita_codex_protocol](src/krita_codex_protocol/) · [tests](tests/) |
-| 文档 | [Windows 安装指南](docs/windows-installation.md) · [Linux 安装指南](docs/linux-installation.md) · [工具参考](docs/tool-reference.md) |
+| Krita desktop plugin | [krita-plugin](krita-plugin/) |
+| Lightweight Live MCP server | [server.py](server.py) · [bridge.py](bridge.py) · [install.py](install.py) |
+| Full MCP server & installer CLI | [src/krita_codex_mcp](src/krita_codex_mcp/) · [installer](src/krita_codex_mcp/installer/) |
+| Shared protocol & tests | [src/krita_codex_protocol](src/krita_codex_protocol/) · [tests](tests/) |
+| Documentation | [Windows Install](docs/windows-installation.md) · [Linux Install](docs/linux-installation.md) · [Tool Reference](docs/tool-reference.md) |
 
-### Windows 手动安装（可选）
+### Manual Windows Installation (Optional)
 
-如果希望直接使用内置安装器命令行（例如自定义多个允许目录或独立调试），可以在仓库根目录执行以下命令：
+If you prefer calling the bundled installer CLI directly (for example, to configure multiple allowed roots or debug independently), run these commands from the repository root:
 
-1. 安装 Python 3.12。若没有 `uv`，运行 `winget install --id=astral-sh.uv -e` 并重新打开终端。
-2. 保存作品并退出 Krita，创建专用输出目录，安装插件。
+1. Install Python 3.12. If you do not have `uv`, run `winget install --id=astral-sh.uv -e` and reopen your terminal.
+2. Save your work, close Krita, create an output directory, and install the plugin:
 
 ~~~powershell
 $work = Join-Path $HOME 'Krita Work'
@@ -70,44 +71,44 @@ New-Item -ItemType Directory -Path $work -Force | Out-Null
 uv run --project . --locked --no-dev krita-codex-install install --allowed-root "$work"
 ~~~
 
-3. 在 Krita 的 **设置 → 配置 Krita → Python 插件管理器** 中勾选 **Krita Codex Bridge**，完全退出并重新打开 Krita。
-4. 保持 Krita 运行，执行连接检查。检查会创建临时文档并验证绘画和导出能力。
+3. In Krita, go to **Settings → Configure Krita → Python Plugin Manager**, check **Krita Codex Bridge**, then fully quit and reopen Krita.
+4. Keep Krita open and run the connection check (creates a temporary document to verify drawing and export):
 
 ~~~powershell
 uv run --project . --locked --no-dev krita-codex-install check
 ~~~
 
-### 配置路径与重画
+### Configuration Path Resolution
 
-[bridge.py](bridge.py) 按顺序检查 `KRITA_LIVE_CONFIG`、`KRITA_CODEX_CONFIG`、`%LOCALAPPDATA%\krita-codex-mcp\config.json` 和旧版 `$HOME\.krita-codex-mcp\config.json`。如果环境变量指向自定义路径，一键安装会停止，请使用手动配置。下面的命令可以显式选择新版默认文件。请勿分享令牌或提交个人配置。
+[bridge.py](bridge.py) searches for bridge configuration in this order: `KRITA_LIVE_CONFIG`, `KRITA_CODEX_CONFIG`, `%LOCALAPPDATA%\krita-codex-mcp\config.json`, and legacy `$HOME\.krita-codex-mcp\config.json`. If either environment variable points to a custom path, the one-click installer stops to avoid overwriting your setup—use manual configuration instead. To explicitly select the default config file in PowerShell (never share tokens or commit personal configs):
 
 ~~~powershell
 $cfg = Join-Path $env:LOCALAPPDATA 'krita-codex-mcp\config.json'
 if (Test-Path -LiteralPath $cfg) { $env:KRITA_LIVE_CONFIG = $cfg }
 ~~~
 
-当前窗口设置的变量只传给它启动的子进程。如需从资源管理器双击脚本，可在 Windows 用户环境变量中将 `KRITA_LIVE_CONFIG` 设为同一文件的完整路径，然后重新打开程序。
+Variables set in the current terminal apply only to its child processes. To apply the setting when double-clicking `.cmd` scripts from File Explorer, set `KRITA_LIVE_CONFIG` in your Windows User Environment Variables and reopen the program.
 
 <a id="replay"></a>
 
-### 重画示例
+### Replayable Examples
 
-打开 Krita，确认存在画笔预设 **b) Basic-5 Size**。在仓库根目录选择下方命令，或双击对应的 Windows 脚本。示例会启动独立的 MCP 子进程，不需要 Codex。
+Open Krita and confirm the brush preset **b) Basic-5 Size** is available. Run a command below from the repository root or double-click the corresponding `.cmd` script. Each example launches its own MCP subprocess and does not require Codex.
 
 | Artwork | Windows | Python |
 | --- | --- | --- |
-| Amber · 琥珀色眼睛 | [Replay.cmd](Replay.cmd) | python -B eye.py |
-| Hoshi · 星形发卡少女 | [ReplayPortrait.cmd](ReplayPortrait.cmd) | python -B portrait.py |
-| Summer Signal · 夏日星讯 | [ReplaySummer.cmd](ReplaySummer.cmd) | python -B summer.py |
-| Blue Star · 蓝星（GPT-6.3 绘制） | — | python -B blue_star.py |
+| Amber (eye study) | [Replay.cmd](Replay.cmd) | `python -B eye.py` |
+| Hoshi (ink portrait) | [ReplayPortrait.cmd](ReplayPortrait.cmd) | `python -B portrait.py` |
+| Summer Signal (color portrait) | [ReplaySummer.cmd](ReplaySummer.cmd) | `python -B summer.py` |
+| Blue Star (painted by GPT-6.3) | — | `python -B blue_star.py` |
 
-Run one demo at a time. Keep its canvas active while it paints. The scripts create new documents and save timestamped KRA and PNG files. The showcase video and artwork above were painted live in Krita by **GPT-6.3** and can be replayed with `blue_star.py`.
+Run one demo at a time and keep its canvas active while it paints. The scripts create new documents and save timestamped `.kra` and `.png` files. Press `Ctrl+C` to interrupt (save incomplete work manually if desired). The eye study supports slowing down strokes with `python -B eye.py --delay 1.5`. After a color portrait finishes, hide layers `03` and above while showing `01` (red gesture) or `02` (pencil) to inspect the underdrawing.
 
-绘制期间请保持新画布处于活动状态。按 Ctrl+C 可中断，未完成的作品请手动另存。眼睛示例支持用 **python -B eye.py --delay 1.5** 放慢节奏。彩色头像完成后，隐藏 03 至 17 层，保留 00 纸张并显示 01 红稿或 02 铅笔稿，可以查看起稿过程。
+The showcase video and artwork above were painted live in Krita by **GPT-6.3** and can be replayed with `blue_star.py`.
 
-## Connect to Codex · 手动接入 Codex（可选）
+## Connect to Codex Manually (Optional)
 
-在仓库根目录运行以下 PowerShell 命令，然后重启 Codex。其他支持 stdio 的客户端可用 Python 启动 [server.py](server.py)，参数为 -B 和脚本绝对路径。
+Run the following PowerShell commands from the repository root, then restart Codex. Other stdio-compatible MCP clients can launch [server.py](server.py) with Python using `-B` and the absolute path to the script.
 
 ~~~powershell
 $python = (Get-Command python.exe).Source
@@ -120,30 +121,30 @@ if ($env:KRITA_LIVE_CONFIG) {
 codex mcp get krita_live
 ~~~
 
-| MCP tool | Purpose |
+| MCP Tool | Purpose |
 | --- | --- |
-| live_new | Create a visible RGBA canvas and return its document ID. |
-| live_layer | Create a paint layer and return its layer ID. |
-| live_pen | Draw a polyline with 2–160 samples of [x, y, pressure], pressure 0–1 and delay 0–250 ms. |
-| live_ink | Fill a closed outline of 3–512 points with a hex color. |
-| live_view | Return a PNG preview up to 800 px on each side. |
-| live_save | Save a KRA and PNG pair using a fresh filename stem. |
+| `live_new` | Create a visible RGBA canvas and return its document ID. |
+| `live_layer` | Create a paint layer and return its layer ID. |
+| `live_pen` | Draw a polyline with 2–160 samples of `[x, y, pressure]` (pressure `0–1`, delay `0–250 ms`). |
+| `live_ink` | Fill a closed outline of 3–512 points with a hex color. |
+| `live_view` | Return a PNG preview up to 800 px on each side. |
+| `live_save` | Save a `.kra` and `.png` pair using a fresh filename stem. |
 
-## How it works · 实现与保存
+## How It Works
 
-Use the IDs returned by live_new and live_layer for subsequent strokes. The portrait scripts build tapered outlines from cubic Bézier curves and send them in segments via live_ink. The eye demo also uses pressure-controlled lines via live_pen. One stroke can take multiple undo steps.
+Subsequent drawing calls pass the IDs returned by `live_new` and `live_layer`. Portrait scripts construct tapered shapes from cubic Bézier curves and send filled segments via `live_ink`, while the eye demo also uses pressure-sensitive strokes via `live_pen`. A single stroke may create multiple undo steps.
 
-Krita 先将原件写入桥接配置的第一个允许目录，服务再将 KRA 和 PNG 复制到仓库下的 artwork 目录。继续在 Krita 中编辑只更新原件。示例预览随仓库提供，重画生成的文件默认由 Git 忽略。
+Krita saves the original `.kra` and `.png` files into the first allowed directory in your bridge configuration, and the server copies both into the repository's `artwork/` folder. Further edits inside Krita update the original file. Generated replay outputs in `artwork/` are ignored by Git by default.
 
-本项目的 [MCP 服务](server.py) 通过本机 HTTP 接口调用仓库内置的 Krita 桥接插件（[krita-plugin](krita-plugin/)）。遇到连接问题时，先检查 Krita、插件版本、配置路径和允许保存的目录。
+[server.py](server.py) communicates over localhost HTTP with the bundled Krita bridge plugin ([krita-plugin](krita-plugin/)). If connection issues occur, check Krita, plugin version, config path, and allowed output directories.
 
-## Troubleshooting · 排错
+## Troubleshooting
 
-| 现象 | 检查方法 |
+| Symptom | What to Check |
 | --- | --- |
-| 找不到 config.json | 确认已安装桥接插件，检查启动脚本的终端或 Codex 服务是否使用正确的配置路径。 |
-| 连接被拒绝或返回 401 | 重启 Krita，检查插件是否启用、客户端和插件是否使用同一份配置，再运行 `python -B install.py --check`。 |
-| 检查返回 limited | 查看报告中受影响的工具，尤其是原生绘画、图层、预览与保存。 |
-| 保存失败 | 检查第一个允许目录是否存在且可写，文件名是否重复。 |
+| `config.json` not found | Ensure the bridge plugin is installed and both your terminal and Codex use the same config path. |
+| Connection refused or `401` | Restart Krita, verify the plugin is enabled, confirm client and plugin share the same config, and run `python -B install.py --check`. |
+| Check reports `limited` | Inspect the reported capabilities—especially native drawing, layers, preview, and save/export. |
+| Save failed | Verify the first allowed root exists, is writable, and does not already contain a file with the same name. |
 
-升级、迁移配置或卸载插件前，请阅读[维护说明](docs/windows-installation.md#update-migration-and-uninstall)。
+Before upgrading, migrating configurations, or uninstalling the plugin, see the [maintenance guide](docs/windows-installation.md#update-migration-and-uninstall).
